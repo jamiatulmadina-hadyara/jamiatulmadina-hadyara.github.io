@@ -1,1 +1,126 @@
-Html code
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jamia Tul Madina Hadyara ID Card Generator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+body{font-family:Arial,sans-serif;background:#eef3f1;margin:0;padding:15px}
+h1{background:#007575;color:#fff;text-align:center;padding:18px;border-radius:12px;font-size:24px}
+.box{background:#fff;border-radius:12px;padding:16px;margin:14px auto;max-width:900px;box-shadow:0 2px 8px #0002}
+label{display:block;font-weight:bold;margin-top:10px}
+input{width:100%;padding:10px;margin-top:4px;border:1px solid #bbb;border-radius:8px;box-sizing:border-box;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}}
+button{background:#007575;color:#fff;border:0;padding:13px 18px;border-radius:9px;font-size:16px;margin:6px;cursor:pointer}
+.green{background:#5aa832}
+.cards{display:flex;flex-wrap:wrap;gap:20px;justify-content:center}
+.card{width:340px;height:540px;background:#fff;position:relative;overflow:hidden;border-radius:14px;box-shadow:0 3px 12px #0004;direction:ltr;flex:none}
+.top{position:absolute;inset:0 0 auto 0;height:230px;background:linear-gradient(135deg,#007575 58%,#8dc63f 58%,#8dc63f 72%,#e8eaec 72%);clip-path:polygon(0 0,100% 0,100% 55%,55% 100%,0 78%)}
+.logo{position:absolute;top:14px;left:18px;width:92px;height:92px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;color:#007575;font-weight:bold;font-size:13px;padding:6px;box-sizing:border-box}
+.photo{position:absolute;top:105px;left:95px;width:150px;height:150px;border-radius:50%;overflow:hidden;background:#ddd;border:5px solid #eee}
+.photo img{width:100%;height:100%;object-fit:cover}
+.name{position:absolute;top:272px;width:100%;text-align:center;font-size:24px;font-weight:bold;text-transform:uppercase}
+.line{position:absolute;top:310px;left:70px;right:70px;border-top:2px solid #000}
+.info{position:absolute;top:330px;left:24px;right:16px;font-size:15px;line-height:175%}
+.info b{display:inline-block;width:118px}
+.bottom{position:absolute;right:0;bottom:0;width:180px;height:80px;background:#007575;clip-path:polygon(35% 0,100% 35%,100% 100%,0 100%)}
+.backtext{position:absolute;top:250px;left:24px;right:20px;font-size:15px;line-height:165%}
+.paid{background:#fff8e1;border:2px dashed #c99700}
+@media print{body{background:#fff}.noprint{display:none}.box{box-shadow:none}.card{box-shadow:none;border:1px solid #999}}
+</style>
+</head>
+<body>
+<h1>مرکزی جامعۃ المدینہ ہڈیارہ لاہور<br>اسٹوڈنٹ آئی ڈی کارڈ جنریٹر</h1>
+<div class="box noprint">
+<h2>قدم 1: طالب علم اور جامعہ کی تفصیل</h2>
+<div class="grid">
+<div><label>طالب علم کا نام</label><input id="i_name" value="PEER BAKHSH"></div>
+<div><label>والد / سرپرست کا نام</label><input id="i_father" value="MUHAMMAD HANEEF"></div>
+<div><label>درجہ / کلاس</label><input id="i_class" value="Dars-e-Nizami"></div>
+<div><label>رجسٹریشن نمبر</label><input id="i_reg" value="12345678"></div>
+<div><label>اسٹوڈنٹ آئی ڈی</label><input id="i_sid" value="1234567891011"></div>
+<div><label>تاریخ پیدائش</label><input id="i_dob" value="01/09/2011"></div>
+<div><label>جامعہ کا پتہ</label><input id="i_address" value="JAMIA TUL MADINA FAIZAN E IMAME AZAM HADYARA LAHORE"></div>
+<div><label>پرنسپل نمبر</label><input id="i_principal" value="030441112225"></div>
+<div><label>تاریخ اجراء</label><input id="i_issue" value="01-05-2026"></div>
+<div><label>ختم ہونے کی تاریخ</label><input id="i_expiry" value="30-05-2027"></div>
+<div><label>بورڈ</label><input id="i_board" value="Kanzul Madaris Board of Pakistan"></div>
+</div>
+<h2>قدم 2: طالب علم کی تصویر</h2>
+<input type="file" id="i_photo" accept="image/*">
+<label>تصویر کا زوم</label><input type="range" id="zoom" min="100" max="250" value="100">
+<label>دائیں / بائیں</label><input type="range" id="moveX" min="-60" max="60" value="0">
+<label>اوپر / نیچے</label><input type="range" id="moveY" min="-60" max="60" value="0">
+</div>
+<div class="box">
+<h2 class="noprint">لائیو پری ویو</h2>
+<div class="cards">
+<div class="card" id="front">
+<div class="top"></div><div class="logo">DAWAT-E-ISLAMI</div>
+<div class="photo"><img id="photoImg"></div>
+<div class="name" id="o_name"></div><div class="line"></div>
+<div class="info">
+<div><b>Reg #</b>: <span id="o_reg"></span></div>
+<div><b>Student ID</b>: <span id="o_sid"></span></div>
+<div><b>Date of birth</b>: <span id="o_dob"></span></div>
+<div><b>Father/Guardian</b>: <span id="o_father"></span></div>
+<div><b>Class</b>: <span id="o_class"></span></div>
+</div><div class="bottom"></div>
+</div>
+<div class="card" id="back">
+<div class="top"></div><div class="logo">DAWAT-E-ISLAMI</div>
+<div class="backtext">
+<div><b>Date of Issue</b>: <span id="o_issue"></span></div>
+<div><b>Expires date</b>: <span id="o_expiry"></span></div>
+<hr>
+<p>• Affiliate with <span id="o_board"></span></p>
+<p>• After receiving the lost card deliver it to the concerned jamia.</p>
+<p><b>Address:</b> <span id="o_address"></span></p>
+<p><b>Principal Cont#:</b> <span id="o_principal"></span></p>
+</div><div class="bottom"></div>
+</div>
+</div>
+</div>
+<div class="box noprint">
+<h2>قدم 3: ڈاؤن لوڈ / پرنٹ</h2>
+<button onclick="downloadCard('front','front-card.png')">فرنٹ کارڈ PNG</button>
+<button onclick="downloadCard('back','back-card.png')">بیک کارڈ PNG</button>
+<button class="green" onclick="print()">مکمل کارڈ پرنٹ / PDF</button>
+</div>
+<div class="box paid noprint">
+<h2>Paid Service</h2>
+<p>اپنے اسکول، اکیڈمی یا مدرسے کا الگ آئی ڈی کارڈ سسٹم بنوانے کے لیے رابطہ کریں۔</p>
+<p><b>WhatsApp:</b> یہاں نمبر لکھا جائے گا</p>
+</div>
+<script>
+const D=document;
+const G=id=>D['getElementById'](id);
+const fields=['name','father','class','reg','sid','dob','address','principal','issue','expiry','board'];
+function update(){
+fields['forEach'](f=>{G('o_'+f)['textContent']=G('i_'+f)['value']});
+const z=G('zoom')['value'];
+const x=G('moveX')['value'];
+const y=G('moveY')['value'];
+G('photoImg')['style']['transform']='scale('+(z/100)+') translate('+x+'px,'+y+'px)';
+}
+D['querySelectorAll']('input')['forEach'](e=>e['addEventListener']('input',update));
+G('i_photo')['addEventListener']('change',e=>{
+const file=e['target']['files'][0];
+if(!file)return;
+const r=new FileReader();
+r['onload']=()=>{G('photoImg')['src']=r['result']};
+r['readAsDataURL'](file);
+});
+async function downloadCard(id,filename){
+const canvas=await html2canvas(G(id),{scale:3,useCORS:true});
+const a=D['createElement']('a');
+a['download']=filename;
+a['href']=canvas['toDataURL']('image/png');
+a['click']();
+}
+update();
+</script>
+</body>
+</html>
